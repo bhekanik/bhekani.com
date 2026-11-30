@@ -222,7 +222,7 @@ const additionalProducts = [
             additionalProducts.map((product, index) => (
               <>
                 {index > 0 && ", "}
-                <a href={product.url}>{product.title}</a> ({product.description})
+                {product.url ? <a href={product.url}>{product.title}</a> : product.title} ({product.description})
               </>
             ))
           }

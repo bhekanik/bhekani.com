@@ -69,9 +69,7 @@ const issueNumber = (date: string) => new Date(date).getFullYear()
           <ul class="rule-list">
             {otherProjects.map((project) => (
               <li>
-                <a href={project.data.url} class="project-name">
-                  {project.data.title}
-                </a>
+                {project.data.url ? <a href={project.data.url} class="project-name">{project.data.title}</a> : <span class="project-name">{project.data.title}</span>}
                 <span class="meta">{issueNumber(project.data.startDate)}</span>
                 <p>{project.data.description}</p>
               </li>
@@ -186,7 +184,7 @@ const issueNumber = (date: string) => new Date(date).getFullYear()
     color: var(--foreground);
     text-decoration: none;
   }
-  .project-name:hover {
+  a.project-name:hover {
     color: var(--links);
   }
 
