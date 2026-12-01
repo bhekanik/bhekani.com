@@ -94,9 +94,7 @@ const products = [
           {
             products.map((product) => (
               <li>
-                <a href={product.url} class="product-name">
-                  {product.title}
-                </a>
+                {product.url ? <a href={product.url} class="product-name">{product.title}</a> : <span class="product-name">{product.title}</span>}
                 <p>{product.description}</p>
               </li>
             ))
@@ -278,7 +276,7 @@ const products = [
     color: var(--foreground);
     text-decoration: none;
   }
-  .product-name:hover {
+  a.product-name:hover {
     color: var(--links);
   }
   .more {
