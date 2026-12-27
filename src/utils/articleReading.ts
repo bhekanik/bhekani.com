@@ -48,6 +48,22 @@ export function initializeArticleReading(root: Document = document) {
 
   if (!article) return () => undefined
 
+  const tables = readingBody?.querySelectorAll<HTMLTableElement>("table:not([tabindex])")
+  const updateTableFocus = () => {
+    tables?.forEach((table) => {
+      if (table.scrollWidth > table.clientWidth) table.tabIndex = 0
+      else table.removeAttribute("tabindex")
+    })
+  }
+  const tableObserver = tables?.length && window.ResizeObserver
+    ? new ResizeObserver(updateTableFocus)
+    : undefined
+  tables?.forEach((table) => {
+    tableObserver?.observe(table)
+    if (table.tHead) tableObserver?.observe(table.tHead)
+  })
+  updateTableFocus()
+
   const tocLinksById = new Map<string, HTMLAnchorElement[]>()
   article.querySelectorAll<HTMLAnchorElement>(".toc-link").forEach((link) => {
     const id = link.hash.slice(1)
@@ -124,6 +140,8 @@ export function initializeArticleReading(root: Document = document) {
     window.removeEventListener("scroll", scheduleProgressUpdate)
     if (animationFrame !== undefined) window.cancelAnimationFrame(animationFrame)
     observer?.disconnect()
+    tableObserver?.disconnect()
+    tables?.forEach((table) => table.removeAttribute("tabindex"))
     article.removeEventListener("click", closeContents)
   }
 }
