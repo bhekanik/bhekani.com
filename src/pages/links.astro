@@ -1,0 +1,179 @@
+---
+import "@fontsource/anton/latin-400.css"
+import "@fontsource-variable/public-sans"
+import PostHog from "../components/PostHog.astro"
+import { getSiteUrl } from "../constants/seo"
+import portrait from "../images/BK.webp"
+
+const links = [
+  { platform: "web", label: "Try it on the web", href: "https://worthyourtime.xyz" },
+  { platform: "iphone", label: "Get it for iPhone", href: "https://apps.apple.com/app/id6757996208" },
+  { platform: "android", label: "Get it for Android", href: "https://play.google.com/store/apps/details?id=xyz.worthyourtime.app" },
+]
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#260e19" />
+    <title>Worth Your Time | Bhekani Khumalo</title>
+    <meta name="description" content="Find out if a film suits your taste. Try Worth Your Time free on the web, iPhone or Android." />
+    <link rel="canonical" href={getSiteUrl("/links/")} />
+    <link rel="icon" href="/favicon.ico" />
+    <PostHog />
+  </head>
+  <body>
+    <main>
+      <a class="profile" href="/">
+        <img src={portrait.src} width="44" height="44" alt="" />
+        Bhekani Khumalo
+      </a>
+      <article>
+        <header>
+          <div class="billing">Picking a holiday film?</div>
+          <h1>Worth Your Time</h1>
+          <p>Same film. You get “skip”. Your mum gets “watch tonight”. Worth Your Time tells you why.</p>
+        </header>
+        <section aria-label="Try Worth Your Time">
+          <div class="billing">Free on all platforms</div>
+          {links.map(({ platform, label, href }) => (
+            <a href={href} data-platform={platform}>
+              {label}<span aria-hidden="true">↗</span>
+            </a>
+          ))}
+        </section>
+        <footer aria-hidden="true">Admit one</footer>
+      </article>
+    </main>
+    <script>
+      import type {} from "../types/posthog"
+
+      for (const link of document.querySelectorAll<HTMLAnchorElement>("a[data-platform]")) {
+        link.addEventListener("click", () => {
+          window.posthog?.capture("links_clicked", {
+            project: "worthyourtime",
+            platform: link.dataset.platform,
+          }, { send_instantly: true, transport: "sendBeacon" })
+        })
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 24px 16px;
+    color: #351620;
+    font-family: "Public Sans Variable", sans-serif;
+    background:
+      radial-gradient(ellipse at 50% 15%, transparent, #160914 89%),
+      repeating-linear-gradient(88deg, #460f21, #8c2133 38px, #5d1126 64px, #2a0b19 83px, #460f21 100px);
+  }
+  main {
+    width: min(100%, 440px);
+    text-align: center;
+    container-type: inline-size;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    font-weight: 700;
+  }
+  .profile {
+    width: fit-content;
+    margin: 0 auto 22px;
+    gap: 12px;
+    color: #fff1d6;
+  }
+  img { border-radius: 50%; border: 2px solid currentColor; }
+  article {
+    --paper: #fff1d6;
+    --red: #a51d2e;
+    filter: drop-shadow(0 16px 24px #10040b80);
+  }
+  header, section, footer { padding-inline: 7%; }
+  header {
+    padding-block: 30px 24px;
+    border-radius: 14px 14px 0 0;
+    background: var(--paper);
+  }
+  .billing, footer {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font: bold clamp(10px, 3cqi, 13px) monospace;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+  .billing::before, .billing::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid;
+  }
+  h1 {
+    margin: 16px 0;
+    font: 400 12.3cqi/1.15 Anton, sans-serif;
+    text-transform: uppercase;
+    color: var(--red);
+  }
+  p {
+    margin: auto;
+    max-width: 36ch;
+    font-size: clamp(16px, 4.1cqi, 18px);
+    line-height: 1.5;
+    text-wrap: balance;
+  }
+  section {
+    background: var(--paper);
+    display: grid;
+    gap: 12px;
+    padding-bottom: 24px;
+  }
+  section .billing { margin-bottom: 5px; }
+  section a {
+    background: var(--red);
+    color: white;
+    justify-content: center;
+    min-height: 56px;
+    padding: 12px 36px;
+    position: relative;
+    border-radius: 8px;
+    font-size: 17px;
+    transition: background .15s;
+  }
+  section a:hover, section a:active { background: #741225; }
+  span { position: absolute; right: 16px; font: 22px sans-serif; }
+  a:focus-visible { outline: 3px solid #287bc4; outline-offset: 3px; }
+  footer {
+    position: relative;
+    background: var(--paper);
+    border-radius: 0 0 14px 14px;
+    padding-block: 18px;
+    justify-content: space-between;
+  }
+  footer::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    border-top: 2px dashed #b48f78;
+  }
+  footer::after {
+    content: "";
+    width: 55%;
+    height: 28px;
+    background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px, currentColor 8px 12px, transparent 12px 14px, currentColor 14px 15px, transparent 15px 17px);
+  }
+  section, footer {
+    mask: radial-gradient(circle at 0 var(--edge), transparent 12px, black 13px) left / 51% 100% no-repeat,
+          radial-gradient(circle at 100% var(--edge), transparent 12px, black 13px) right / 51% 100% no-repeat;
+  }
+  section { --edge: 100%; }
+  footer { --edge: 0%; }
+</style>

@@ -35,6 +35,12 @@ PostHog still initializes with the existing public project ingestion ID and the 
 
 The relevant provider behavior is documented by [Sentry's replay configuration](https://docs.sentry.io/platforms/javascript/session-replay/configuration/) and [PostHog's JavaScript configuration](https://posthog.com/docs/libraries/js/config). Sentry documents that replay only starts from its integration or nonzero replay sampling. PostHog documents that `autocapture: false` does not disable pageviews, so the pageview setting remains explicit.
 
+### Count clicks on the Instagram links page
+
+Use the `links_clicked` event in PostHog. Filter by `project = worthyourtime` and group by `platform` (`web`, `iphone` or `android`). These counts measure clicks from any visitor to `/links/`. They do not confirm installs or visits from Instagram.
+
+[The links page](../../src/pages/links.astro) tracks only the three project links. This keeps automatic click collection off across the site. Each link works even if the browser blocks PostHog.
+
 ## Page-running services and destinations
 
 This is an implementation inventory, not a privacy policy.
@@ -42,7 +48,7 @@ This is an implementation inventory, not a privacy policy.
 | Surface | When it runs | Current behavior |
 | --- | --- | --- |
 | Sentry | Browser initialization when its existing DSN is supplied | Errors and configured traces remain available; replay is disabled. |
-| PostHog | Every `BaseLayout` page | Existing ingestion host and pageviews remain; replay and automatic interaction/error collection are disabled. The project ingestion ID is public configuration, not an administration secret. |
+| PostHog | Every `BaseLayout` page and `/links/` | Existing ingestion host and pageviews remain; replay and automatic interaction/error collection are disabled. The project ingestion ID is public configuration, not an administration secret. |
 | Aggregate views | Published article counter on `client:load` | One anonymous aggregate increment per page mount after published-ID validation. |
 | Native hearts and comments | Published post/Micro interaction controls | Loads public counts/comments and restores browser-specific status. A browser marker accompanies private status/receipt reads and explicit heart/comment writes; successful pending submissions have a browser-local copy. These are first-party interaction records, not analytics events. |
 | Giscus | Article and book comment mounts | Loads Giscus from `giscus.app`, maps discussions by title, and stores comments in GitHub Discussions. |

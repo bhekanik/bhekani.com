@@ -22,7 +22,7 @@ interface PostHogProperties {
 
 interface PostHogCore {
   init: (token: string, config?: PostHogConfig) => void
-  capture: (event: string, properties?: PostHogProperties) => void
+  capture: (event: string, properties?: PostHogProperties, options?: { send_instantly?: boolean, transport?: "sendBeacon" }) => void
   identify: (distinctId: string, properties?: PostHogProperties) => void
   reset: () => void
   register: (properties: PostHogProperties) => void
