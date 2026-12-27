@@ -35,11 +35,13 @@ PostHog still initializes with the existing public project ingestion ID and the 
 
 The relevant provider behavior is documented by [Sentry's replay configuration](https://docs.sentry.io/platforms/javascript/session-replay/configuration/) and [PostHog's JavaScript configuration](https://posthog.com/docs/libraries/js/config). Sentry documents that replay only starts from its integration or nonzero replay sampling. PostHog documents that `autocapture: false` does not disable pageviews, so the pageview setting remains explicit.
 
-### Count clicks on the Instagram links page
+### Manage the Instagram links page
 
-Use the `links_clicked` event in PostHog. Filter by `project = worthyourtime` and group by `platform` (`web`, `iphone` or `android`). These counts measure clicks from any visitor to `/links/`. They do not confirm installs or visits from Instagram.
+Edit [the ordered links list](../../src/constants/links.ts). Use a single entry for one destination or a group for several related links. Move entries to change their order. Keep IDs stable when you change labels or URLs. Publish the site to apply the changes.
 
-[The links page](../../src/pages/links.astro) tracks only the three project links. This keeps automatic click collection off across the site. Each link works even if the browser blocks PostHog.
+[The page](../../src/pages/links.astro) sends `links_clicked` to PostHog. Group by `link` for standalone links, including `home`. For a group, filter by its `project` ID and group by `platform`. For example, `worthyourtime` has `web`, `iphone` and `android`.
+
+Counts include clicks from any visitor to `/links/`. They do not confirm installs or visits from Instagram. Each link works even if the browser blocks PostHog.
 
 ## Page-running services and destinations
 
