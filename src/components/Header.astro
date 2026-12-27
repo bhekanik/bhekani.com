@@ -223,7 +223,7 @@ const isActive = (href: string) => href.split("/")[1] === section
     font-size: 1rem;
     padding: 0.625rem 0.75rem;
   }
-  .mobile-menu a[aria-current="page"] {
+  :global(html) .mobile-menu a[aria-current="page"] {
     background: var(--highlight);
     color: var(--highlight-foreground);
     border-color: var(--border);
