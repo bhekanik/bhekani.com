@@ -126,6 +126,33 @@ describe("article reading lifecycle", () => {
     expect(disconnect).toHaveBeenCalledOnce()
   })
 
+  it("adds only overflowing tables to the tab order and updates them on resize", () => {
+    const table = document.createElement("table")
+    document.querySelector("[data-reading-body]")!.append(table)
+    Object.defineProperty(table, "scrollWidth", { value: 600 })
+    let width = 320
+    Object.defineProperty(table, "clientWidth", { get: () => width })
+    let resize: () => void
+    const stop = vi.fn()
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(callback: () => void) { resize = callback }
+      observe = vi.fn()
+      disconnect = stop
+    })
+
+    const cleanup = initializeArticleReading()
+    expect(table.tabIndex).toBe(0)
+    width = 600
+    resize!()
+    expect(table).not.toHaveAttribute("tabindex")
+    width = 390
+    resize!()
+    expect(table.tabIndex).toBe(0)
+    cleanup()
+    expect(stop).toHaveBeenCalledOnce()
+    expect(table).not.toHaveAttribute("tabindex")
+  })
+
   it("continues to initialize when IntersectionObserver is unavailable", () => {
     vi.stubGlobal("IntersectionObserver", undefined)
 
