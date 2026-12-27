@@ -31,6 +31,8 @@ bun run verify:offline
 
 The browser Sentry initialization retains `browserTracingIntegration` and its existing trace sampling. It no longer installs `replayIntegration`, and both replay sample rates are explicitly `0`. This leaves error reporting configured without enabling session replay or changing the DSN.
 
+[Sentry 11](https://github.com/getsentry/sentry-javascript/blob/develop/MIGRATION.md#senddefaultpii-is-replaced-by-datacollection) collects more data by default. Both SDKs use `src/utils/sentryDataCollection.ts` to disable automatic collection of user information, cookies, HTTP headers and bodies, URL parameters, database values and local variables. Keep these settings on both clients when upgrading. They do not scrub values manually included in error messages. The Astro integration still uploads source maps during deployment and disables build telemetry.
+
 PostHog still initializes with the existing public project ingestion ID and the EU ingestion host. It explicitly preserves load pageviews with `capture_pageview: true` and disables autocapture, dead-click and rage-click detection, heatmaps, PostHog exception capture, and session recording. The local type declaration names those options so a typo cannot silently widen collection.
 
 The relevant provider behavior is documented by [Sentry's replay configuration](https://docs.sentry.io/platforms/javascript/session-replay/configuration/) and [PostHog's JavaScript configuration](https://posthog.com/docs/libraries/js/config). Sentry documents that replay only starts from its integration or nonzero replay sampling. PostHog documents that `autocapture: false` does not disable pageviews, so the pageview setting remains explicit.

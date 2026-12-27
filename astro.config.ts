@@ -2,7 +2,7 @@ import db from "@astrojs/db";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
 import vercel from "@astrojs/vercel";
-import sentry from "@sentry/astro";
+import sentry from "@sentry/astro/integration";
 import tailwindcss from "@tailwindcss/vite";
 import expressiveCode from "astro-expressive-code";
 import { defineConfig } from "astro/config";
@@ -33,9 +33,7 @@ export default defineConfig({
   }), mdx(), sentry({
     enabled: isProduction,
     telemetry: false,
-    sourceMapsUploadOptions: {
-      project: "website",
-      authToken: process.env.SENTRY_AUTH_TOKEN
-    }
+    project: "website",
+    authToken: process.env.SENTRY_AUTH_TOKEN,
   }), db({ mode: "web" }), svelte()]
 });
