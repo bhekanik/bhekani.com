@@ -110,6 +110,39 @@ describe("social interaction client", () => {
     expect(element.querySelector("[data-social-status]")?.textContent).toContain("unavailable")
   })
 
+  it("counts Unicode code points and keeps edits made while the submitted comment saves", async () => {
+    const name = "𐐀".repeat(60)
+    const text = "𐐀".repeat(1000)
+    const send = vi.fn(() => response({ comment: { id: receipt, displayName: name, body: text, createdAt: timestamp, status: "pending" } }))
+    vi.stubGlobal("fetch", (input: RequestInfo, init: RequestInit) => {
+      if (String(input).startsWith("/api/social?")) return response({ likeCount: 0, comments: [] })
+      return JSON.parse(String(init.body)).action === "comment" ? send() : response({ liked: false })
+    })
+    const element = root("unicode")
+    initializeSocialInteractions(element)
+    await vi.waitFor(() => expect(element.querySelector("fieldset")?.disabled).toBe(false))
+    const form = element.querySelector("form")!
+    const author = form.querySelector("input")!
+    const body = form.querySelector("textarea")!
+    const submit = () => form.dispatchEvent(new SubmitEvent("submit", { bubbles: true, cancelable: true }))
+    author.value = name + "a"
+    body.value = text
+    submit()
+    expect(document.activeElement).toBe(author)
+    author.value = name
+    body.value += "a"
+    submit()
+    expect(document.activeElement).toBe(body)
+    expect(send).not.toHaveBeenCalled()
+    body.value = text
+    submit()
+    body.value = "A later edit"
+    await vi.waitFor(() => expect(element.textContent).toContain("earlier comment"))
+    expect(send).toHaveBeenCalledOnce()
+    expect(body.value).toBe("A later edit")
+    expect(form.dataset.receipt).toBeUndefined()
+  })
+
   it("restores a successful private receipt, then removes it after a rejected receipt check", async () => {
     let receiptCheck = false
     vi.stubGlobal("fetch", vi.fn((input: RequestInfo, init: RequestInit) => {

@@ -30,7 +30,10 @@
   export async function open() {
     if (isOpen) return
 
-    invokingElement = document.activeElement instanceof HTMLElement ? document.activeElement : undefined
+    const menuButton = document.querySelector(".menu-button[aria-expanded=true]")
+    const fromMenu = document.activeElement?.closest("#mobile-menu")
+    menuButton?.click()
+    invokingElement = fromMenu ? menuButton : document.activeElement
     isOpen = true
     resetSearch()
     await tick()

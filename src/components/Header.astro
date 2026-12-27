@@ -19,7 +19,7 @@ const isActive = (href: string) => href.split("/")[1] === section
 
 <header class="site-header">
   <div class="site-header-inner">
-    <a href="/" class="logo" aria-label="Bhekani Khumalo, home">BK</a>
+    <a href="/" class="logo" aria-label="BK, Bhekani Khumalo, home">BK</a>
 
     <nav class="primary-nav" aria-label="Primary">
       {
@@ -223,7 +223,7 @@ const isActive = (href: string) => href.split("/")[1] === section
     font-size: 1rem;
     padding: 0.625rem 0.75rem;
   }
-  .mobile-menu a[aria-current="page"] {
+  :global(html) .mobile-menu a[aria-current="page"] {
     background: var(--highlight);
     color: var(--highlight-foreground);
     border-color: var(--border);

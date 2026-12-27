@@ -16,7 +16,6 @@ const likeSchema = z.object({ likeCount: z.number().int().nonnegative(), liked: 
 const likeStatusSchema = z.object({ liked: z.boolean() })
 const pendingCommentSchema = commentSchema.extend({ status: z.enum(["pending", "approved", "rejected"]) })
 const receiptSchema = z.object({ comment: pendingCommentSchema })
-const formSchema = z.object({ displayName: z.string(), body: z.string() })
 
 type Comment = z.infer<typeof commentSchema>
 type PendingComment = z.infer<typeof receiptSchema>["comment"]
@@ -122,11 +121,13 @@ export function initializeSocialInteractions(root: HTMLElement): () => void {
   const comments = root.querySelector<HTMLElement>("[data-social-comment-list]")
   const commentCount = root.querySelector<HTMLElement>("[data-social-comment-count]")
   const form = root.querySelector<HTMLFormElement>("[data-social-comment-form]")
+  const nameInput = form?.querySelector<HTMLInputElement>("input[name=displayName]")
+  const bodyInput = form?.querySelector<HTMLTextAreaElement>("textarea[name=body]")
   const formInputs = root.querySelector<HTMLFieldSetElement>("[data-social-inputs]")
   const formStatus = root.querySelector<HTMLElement>("[data-social-form-status]")
   const status = root.querySelector<HTMLElement>("[data-social-status]")
   const retry = root.querySelector<HTMLButtonElement>("[data-social-retry]")
-  if (!contentType || !contentId || !heart || !heartLabel || !likes || !comments || !commentCount || !form || !formInputs || !formStatus || !status || !retry) return () => undefined
+  if (!contentType || !contentId || !heart || !heartLabel || !likes || !comments || !commentCount || !form || !nameInput || !bodyInput || !formInputs || !formStatus || !status || !retry) return () => undefined
 
   const storage = localStorage()
   const id = browserId(storage)
@@ -134,6 +135,7 @@ export function initializeSocialInteractions(root: HTMLElement): () => void {
   let active = true
   let revision = 0
   let ready = false
+  let submitting = false
   let publicComments: Comment[] = []
   let localComments = pendingComments(storage, contentType, contentId)
   let liked = false
@@ -216,6 +218,7 @@ export function initializeSocialInteractions(root: HTMLElement): () => void {
         signal: controller.signal,
       }, likeSchema)
       if (!active || actionRevision !== revision) return
+      status.textContent = ""
       liked = result.liked
       likes.textContent = String(result.likeCount)
       render()
@@ -227,10 +230,20 @@ export function initializeSocialInteractions(root: HTMLElement): () => void {
   }
   const onSubmit = async (event: SubmitEvent) => {
     event.preventDefault()
-    if (!ready) return
-    const fields = formSchema.safeParse(Object.fromEntries(new FormData(form)))
-    if (!fields.success) return
-    const { displayName, body } = fields.data
+    if (!ready || submitting) return
+    const displayName = nameInput.value.trim()
+    const body = bodyInput.value.trim()
+    if (!displayName || Array.from(displayName).length > 60) {
+      formStatus.textContent = "Enter a name of 1 to 60 characters."
+      nameInput.focus()
+      return
+    }
+    if (!body || Array.from(body).length > 1000) {
+      formStatus.textContent = "Enter a comment of 1 to 1,000 characters."
+      bodyInput.focus()
+      return
+    }
+    submitting = true
     const submit = form.querySelector<HTMLButtonElement>("button[type=submit]")
     const receipt = form.dataset.receipt || crypto.randomUUID()
     form.dataset.receipt = receipt
@@ -244,20 +257,25 @@ export function initializeSocialInteractions(root: HTMLElement): () => void {
         signal: controller.signal,
       }, receiptSchema)
       if (!active) return
+      delete form.dataset.receipt
       if (result.comment.status === "rejected") {
         localComments = localComments.filter((candidate) => candidate.id !== result.comment.id)
         formStatus.textContent = "Your comment was not published."
       } else {
         localComments = [...localComments.filter((candidate) => candidate.id !== result.comment.id), result.comment]
-        form.reset()
-        delete form.dataset.receipt
-        formStatus.textContent = result.comment.status === "approved" ? "Your comment is published." : "Saved privately. It will appear publicly after review."
+        if (nameInput.value.trim() === result.comment.displayName && bodyInput.value.trim() === result.comment.body) {
+          form.reset()
+          formStatus.textContent = result.comment.status === "approved" ? "Your comment is published." : "Saved privately. It will appear publicly after review."
+        } else {
+          formStatus.textContent = "Your earlier comment was saved. Submit your edits as a new comment."
+        }
       }
       render()
       if (result.comment.status === "approved") void load(false)
     } catch {
-      if (active) formStatus.textContent = "We could not confirm this submission. Retry to use the same private receipt."
+      if (active) formStatus.textContent = "We could not confirm your comment. Submit again to retry."
     } finally {
+      submitting = false
       if (active) setDisabled(submit ?? undefined, false)
     }
   }
