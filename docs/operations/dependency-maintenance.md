@@ -91,21 +91,19 @@ These are the exact direct changes from `4b17255` to this maintenance line. Entr
 ## Held framework upgrades
 
 - TypeScript 7.0.2 is held because the current Astro Svelte integration peers only `^5.3.3 || ^6.0.0`.
-- Sentry remains at 10.76.2. Sentry 11 changes default data collection and needs separate privacy review.
 - Astro's current v7 documentation removes `@astrojs/db`; replacing it is a migration, not dependency maintenance.
 
 ## The December 2026 audit found no critical entries
 
-On 27 December, `bun audit --prod` reported 35 entries across six packages. The full audit adds two development entries for the selector parser used by Tailwind Typography. The [October snapshot](audits/2026-10-26-bun-audit.json) records the older graph. Audit results change as new advisories appear.
+On 27 December, `bun audit --prod` reported 32 entries across four packages. The full audit adds two development entries for the selector parser used by Tailwind Typography. The [October snapshot](audits/2026-10-26-bun-audit.json) records the older graph. Audit results change as new advisories appear.
 
-Astro 7.4.7 and the Svelte integration 9.1.2 replace the older pins. The Vercel adapter 12.0.2 supports Node 26. Astro DB imports esbuild when it loads the schema, so the project pins esbuild directly. The lockfile resolves Vite 8.4.4, cross-spawn 7.1.2 and ws 8.23.4. The static `public/robots.txt` preserves the previous generator output without its Zod 3 dependency.
+Sentry 11.28.0 removes the older glob and minimatch versions. See [privacy settings](privacy-and-views.md) for the collection limits. Astro 7.4.7 and the Svelte integration 9.1.2 replace the older pins. The Vercel adapter 12.0.2 supports Node 26. Astro DB imports esbuild when it loads the schema, so the project pins esbuild directly. The lockfile resolves Vite 8.4.4, cross-spawn 7.1.2 and ws 8.23.4. The static `public/robots.txt` preserves the previous generator output without its Zod 3 dependency.
 
 | Remaining path | What to check on the next update |
 | --- | --- |
 | Astro → SVGO → css-what and domutils | Check for upstream support for the fixed selector and DOM packages. SVG processing uses repository assets. |
 | Vercel NFT → node-pre-gyp → tar | The parent requires tar 7. Check for a release that accepts tar 8. |
 | Vercel routing utilities → path-to-regexp | Check whether the parent still pins 6.1.0 alongside 6.3.0. |
-| Sentry bundler plugins → glob → minimatch | Check for glob 14 and minimatch 11 support before the next upgrade. |
 | Tailwind Typography → postcss-selector-parser | Check whether the parent still pins 6.0.10. |
 
 After a fresh resolution, check that `node -e 'import("@astrojs/check")'` succeeds. A mismatched pair of `@emnapi/core` and `@emnapi/runtime` can cause Astro to prompt for an already installed checker.
