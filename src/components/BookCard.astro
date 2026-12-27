@@ -1,11 +1,10 @@
 ---
 import { Image } from "astro:assets"
 import type { CollectionEntry } from "astro:content"
-import { format } from "date-fns"
 import BookRating from "./BookRating.astro"
 import TagsList from "./TagsList.astro"
 import Card from "./Card.astro"
-import { getAddedDate, getValidIsbn } from "../utils/library"
+import { formatAddedDate, getAddedDate, getValidIsbn } from "../utils/library"
 
 type Props = {
   book: CollectionEntry<"books">
@@ -72,7 +71,7 @@ const addedDate = getAddedDate(date)
         <div class="flex items-center gap-[var(--space-3)]">
           <BookRating rating={myRating} />
           <span class="text-sm text-muted-foreground">
-            {addedDate ? format(addedDate, "MMMM dd, yyyy") : "Date unknown"}
+            {addedDate ? formatAddedDate(addedDate) : "Date unknown"}
           </span>
         </div>
 

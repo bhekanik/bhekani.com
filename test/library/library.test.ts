@@ -4,6 +4,7 @@ import { resolve } from "node:path"
 import matter from "gray-matter"
 import { describe, expect, it } from "vitest"
 import {
+  formatAddedDate,
   getAddedDate,
   getBookTags,
   getValidIsbn,
@@ -83,6 +84,13 @@ describe("library dates", () => {
         ],
       },
     ])
+  })
+
+  it("keeps the recorded calendar day across a UTC year boundary", () => {
+    expect(formatAddedDate(new Date("2024-01-01"))).toBe("January 01, 2024")
+    expect(getAddedDate("2024-01-01T00:30:00+02:00")).toEqual(new Date("2024-01-01"))
+    expect(getAddedDate("2024-12-31T23:30:00-03:00")).toEqual(new Date("2024-12-31"))
+    expect(getAddedDate("2024-02-30T00:30:00+02:00")).toBeUndefined()
   })
 
   it("retains a valid content-loader date without inferring a replacement date", () => {

@@ -24,7 +24,7 @@ The contract hashes all 111 numeric book record IDs, the personal fields used by
 ## Display rules
 
 - Count a personal rating only when it is finite, greater than zero, and no more than five. Zero, missing, and invalid values display as `Not rated` and do not lower the average.
-- Group the read index by a valid `dateAdded` value and label it `Added to log in <year>`. Invalid or absent values appear under `Date unknown`; this repair does not infer a completion date from imported data.
+- Group the read index by a valid `dateAdded` value and label it `Added to log in <year>`. Use the recorded calendar date even when the timestamp has a UTC offset. Invalid or absent values appear under `Date unknown`; this repair does not infer a completion date from imported data.
 - Use an Open Library cover or outbound ISBN action only for an ISBN-10 or ISBN-13 with a valid checksum. A missing or invalid identifier leaves the textual cover fallback in place.
 - Generate book-tag routes from read-book tags only. Post tags remain on their existing routes. The current source has no book tags, so `/books/tags/` states that plainly.
 

@@ -42,11 +42,9 @@ A fresh Bun resolution may select different fixed patches for different accepted
 
 ## Runtime contract
 
-`package.json` declares Node `>=22.19.0 <23`, the minimum required by the resolved `undici@8.12.3`. `bun run verify:node-runtime` prints the local Node version and whether it satisfies that contract, then fails outside it; both `build` and `verify:offline` run this gate first.
+The build, CI workflows and Vercel functions use Node 26.x. Run `bun run verify:node-runtime` before the build. Check the generated function runtime in `.vercel/output/functions/_render.func/.vc-config.json`. The previous adapter could silently select Node 24 when built with Node 26.
 
-Vercel supports only Node 22.x and 24.x, honors a valid `engines.node` semver range, and rolls out minor/patch updates within an available major. The `<23` upper bound therefore constrains Vercel to its Node 22 line without changing Project Settings. Check the deployment build log before release to confirm the exact Node minor; this repository does not expose it publicly.
-
-Sources: [Vercel supported Node.js versions](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) and [Undici 8.12.3 package metadata](https://www.npmjs.com/package/undici/v/8.12.3).
+Use the [Node release index](https://nodejs.org/dist/index.json) to check LTS patches and [Vercel’s supported runtimes](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) before changing the major version.
 
 ## Direct pin transitions
 
@@ -92,19 +90,22 @@ These are the exact direct changes from `4b17255` to this maintenance line. Entr
 
 ## Held framework upgrades
 
-- Astro 7.4.2, `@astrojs/mdx` 8.1.1, and `@astrojs/svelte` 9.1.1 require Node `>=22.23.4`. The project contract intentionally guarantees only `>=22.19.0 <23`, so keep this line until its higher Node floor is adopted deliberately and verified in a Vercel build.
 - TypeScript 7.0.2 is held because the current Astro Svelte integration peers only `^5.3.3 || ^6.0.0`.
 - Sentry remains at 10.76.2. Sentry 11 changes default data collection and needs separate privacy review.
 - Astro's current v7 documentation removes `@astrojs/db`; replacing it is a migration, not dependency maintenance.
 
-## Audit snapshot — 2026-10-26
+## The December 2026 audit found no critical entries
 
-A clean Bun resolution from the exact pins, with no overrides and `--minimum-release-age=0`, reduced the audit to **3 advisory-path entries across 3 packages**: 2 high and 1 moderate. The sanitized command output is retained at [`audits/2026-10-26-bun-audit.json`](audits/2026-10-26-bun-audit.json). Audit entries identify dependency paths, not proven reachability in the deployed site.
+On 27 December, `bun audit --prod` reported 35 entries across six packages. The full audit adds two development entries for the selector parser used by Tailwind Typography. The [October snapshot](audits/2026-10-26-bun-audit.json) records the older graph. Audit results change as new advisories appear.
 
-| Advisory | Resolved path and exposure | Fixed line and bounded next action |
-| --- | --- | --- |
-| [`path-to-regexp` GHSA-9wv6-86v2-598j](https://github.com/advisories/GHSA-9wv6-86v2-598j) | `@astrojs/vercel@11.0.16 → @vercel/routing-utils@6.6.0 → path-to-regexp@6.1.0`; Vercel adapter build/runtime dependency | `6.3.0` is fixed, but routing utilities declare `6.1.0` exactly (while separately aliasing fixed 6.3.0). Wait for an adapter/routing-utilities release; do not contradict the exact parent contract. |
-| [`postcss-selector-parser` GHSA-rj75-hqrm-r3gf](https://github.com/advisories/GHSA-rj75-hqrm-r3gf) | `@tailwindcss/typography@0.5.20 → postcss-selector-parser@6.0.10`; development styling dependency | `7.1.6` is fixed, but the latest Typography package declares `6.0.10` exactly. Track a Typography release that adopts the fixed major. |
-| [`zod` GHSA-mrhx-c7xc-m3w5](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) | `@astrojs/db` and RSS now resolve `zod@4.6.7`; the remaining path is `@astrojs/vercel → @vercel/functions → @vercel/cli-config@0.3.3 → zod@4.1.11`; adapter build/config dependency | `4.6.6` is fixed. Wait for the Vercel package to replace its exact 4.1.11 pin; a global Zod 4 override would also conflict with the installed Zod 3 parent. |
+Astro 7.4.7 and the Svelte integration 9.1.2 replace the older pins. The Vercel adapter 12.0.2 supports Node 26. Astro DB imports esbuild when it loads the schema, so the project pins esbuild directly. The lockfile resolves Vite 8.4.4, cross-spawn 7.1.2 and ws 8.23.4. The static `public/robots.txt` preserves the previous generator output without its Zod 3 dependency.
 
-The fresh graph also resolves the previously held compatible patches without overrides: `nanoid@5.1.16` beside 3.3.20, `picomatch@4.0.7` beside 2.3.2, `ajv@8.20.0` beside 6.15.0, and `undici@8.12.3`. Their parent ranges accept those versions. Re-run the audit before release because advisory data changes independently of the lockfile.
+| Remaining path | What to check on the next update |
+| --- | --- |
+| Astro → SVGO → css-what and domutils | Check for upstream support for the fixed selector and DOM packages. SVG processing uses repository assets. |
+| Vercel NFT → node-pre-gyp → tar | The parent requires tar 7. Check for a release that accepts tar 8. |
+| Vercel routing utilities → path-to-regexp | Check whether the parent still pins 6.1.0 alongside 6.3.0. |
+| Sentry bundler plugins → glob → minimatch | Check for glob 14 and minimatch 11 support before the next upgrade. |
+| Tailwind Typography → postcss-selector-parser | Check whether the parent still pins 6.0.10. |
+
+After a fresh resolution, check that `node -e 'import("@astrojs/check")'` succeeds. A mismatched pair of `@emnapi/core` and `@emnapi/runtime` can cause Astro to prompt for an already installed checker.

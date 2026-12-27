@@ -55,7 +55,7 @@ export interface SocialRequest {
 }
 
 const MAX_CONTENT_ID_LENGTH = 160
-const MAX_BODY_BYTES = 2_048
+const MAX_BODY_BYTES = 16_384
 const MAX_COMMENT_BODY_LENGTH = 1_000
 const MAX_DISPLAY_NAME_LENGTH = 60
 const CONTENT_ID = /^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?(?:\/[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?)*$/

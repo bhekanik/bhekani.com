@@ -8,7 +8,7 @@
     "lint": "astro check",
     "generate:embeddings": "bun run scripts/generate-embeddings.ts",
     "prebuild": "rm -rf node_modules/.astro && bun run generate:embeddings",
-    "verify:node-runtime": "node -e \"const [major, minor] = process.versions.node.split('.').map(Number); if (major !== 22 || minor < 19) throw new Error('Node 22.19 or later is required'); console.log('Node runtime ' + process.version + ' satisfies >=22.19.0 <23');\"",
+    "verify:node-runtime": "node -e \"if (process.versions.node.split('.')[0] !== '26') throw new Error('Node 26.x is required'); console.log('Node runtime ' + process.version + ' satisfies 26.x');\"",
     "build": "bun run verify:node-runtime && bun run lint && astro sync && astro build --remote",
     "verify:offline": "bun run verify:node-runtime && rm -f .astro/verify.db && ASTRO_TELEMETRY_DISABLED=1 VERIFY_OFFLINE=1 ASTRO_DATABASE_FILE=.astro/verify.db bun run test --run && ASTRO_TELEMETRY_DISABLED=1 VERIFY_OFFLINE=1 ASTRO_DATABASE_FILE=.astro/verify.db bun run lint && ASTRO_TELEMETRY_DISABLED=1 VERIFY_OFFLINE=1 ASTRO_DATABASE_FILE=.astro/verify.db astro sync && ASTRO_TELEMETRY_DISABLED=1 VERIFY_OFFLINE=1 ASTRO_DATABASE_FILE=.astro/verify.db astro build",
     "preview": "astro preview",
@@ -24,8 +24,8 @@
     "@astrojs/mdx": "7.0.6",
     "@astrojs/rss": "4.0.19",
     "@astrojs/sitemap": "3.7.4",
-    "@astrojs/svelte": "9.0.1",
-    "@astrojs/vercel": "11.0.16",
+    "@astrojs/svelte": "9.1.2",
+    "@astrojs/vercel": "12.0.2",
     "@astrolib/seo": "1.0.0-beta.8",
     "@fontsource-variable/jetbrains-mono": "5.3.0",
     "@fontsource-variable/public-sans": "5.3.0",
@@ -38,11 +38,10 @@
     "@tailwindcss/vite": "4.3.4",
     "@types/mdast": "4.0.4",
     "@upstash/vector": "1.2.3",
-    "astro": "7.3.3",
+    "astro": "7.4.7",
     "astro-embed": "0.14.0",
     "astro-expressive-code": "0.44.3",
     "astro-og-canvas": "0.13.2",
-    "astro-robots-txt": "1.0.0",
     "canvaskit-wasm": "0.42.0",
     "case": "1.6.3",
     "clsx": "2.1.1",
@@ -65,6 +64,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "esbuild": "0.28.2",
     "@sveltejs/vite-plugin-svelte": "7.3.1",
     "@tailwindcss/typography": "0.5.20",
     "@testing-library/dom": "10.4.2",
@@ -79,7 +79,7 @@
     "@sentry/cli"
   ],
   "engines": {
-    "node": ">=22.19.0 <23"
+    "node": "26.x"
   },
   "overrides": {}
 }

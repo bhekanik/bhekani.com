@@ -595,6 +595,7 @@ html.dark {
 
 /* Prose: map Tailwind Typography onto the tokens so one `.prose` works in both themes and skins */
 .prose {
+  overflow-wrap: anywhere;
   --tw-prose-body: var(--foreground);
   --tw-prose-headings: var(--foreground);
   --tw-prose-lead: var(--muted-foreground);
@@ -686,6 +687,11 @@ html[data-skin="route"] .prose :where(blockquote)::after {
   content: none;
 }
 
+.prose :where(iframe[src^="https://www.youtube.com/embed/"]) {
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
 .prose :where(img) {
   border: var(--rule) solid var(--border);
 }
