@@ -143,6 +143,30 @@ describe("social interaction client", () => {
     expect(form.dataset.receipt).toBeUndefined()
   })
 
+  it("keeps edits usable when a retry returns an already approved comment", async () => {
+    const feed = vi.fn().mockImplementationOnce(() => response({ likeCount: 0, comments: [] }))
+      .mockRejectedValue(new Error("Feed offline"))
+    const approved = { id: receipt, displayName: "Reader", body: "Original", createdAt: timestamp, status: "approved" as const }
+    vi.stubGlobal("fetch", (input: RequestInfo, init: RequestInit) => {
+      if (String(input).startsWith("/api/social?")) return feed()
+      return JSON.parse(String(init.body)).action === "comment" ? response({ comment: approved }) : response({ liked: false })
+    })
+    const element = root("approved-retry")
+    initializeSocialInteractions(element)
+    const form = element.querySelector("form")!
+    await vi.waitFor(() => expect(form.querySelector("fieldset")?.disabled).toBe(false))
+    form.dataset.receipt = receipt
+    form.querySelector("input")!.value = "Reader"
+    form.querySelector("textarea")!.value = "Updated"
+    form.dispatchEvent(new SubmitEvent("submit", { bubbles: true, cancelable: true }))
+    await vi.waitFor(() => expect(element.textContent).toContain("earlier comment"))
+    expect(form.querySelector("fieldset")?.disabled).toBe(false)
+    expect(form.querySelector("textarea")!.value).toBe("Updated")
+    expect(element.querySelector("[data-social-comment-count]")?.textContent).toBe("1")
+    expect(element.querySelector(".social-comment")?.textContent).toContain("Original")
+    expect(feed).toHaveBeenCalledOnce()
+  })
+
   it("restores a successful private receipt, then removes it after a rejected receipt check", async () => {
     let receiptCheck = false
     vi.stubGlobal("fetch", vi.fn((input: RequestInfo, init: RequestInit) => {

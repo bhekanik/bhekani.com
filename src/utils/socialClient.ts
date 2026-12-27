@@ -158,10 +158,10 @@ export function initializeSocialInteractions(root: HTMLElement): () => void {
     setDisabled(formInputs, !value)
   }
 
-  const load = async (showLoading = true) => {
+  const load = async () => {
     const loadRevision = revision
     setReady(false)
-    if (showLoading) status.textContent = "Loading responses…"
+    status.textContent = "Loading responses…"
     retry.hidden = true
     try {
       const [feed, heartStatus] = await Promise.all([
@@ -262,7 +262,12 @@ export function initializeSocialInteractions(root: HTMLElement): () => void {
         localComments = localComments.filter((candidate) => candidate.id !== result.comment.id)
         formStatus.textContent = "Your comment was not published."
       } else {
-        localComments = [...localComments.filter((candidate) => candidate.id !== result.comment.id), result.comment]
+        if (result.comment.status === "approved") {
+          publicComments = [...publicComments.filter((candidate) => candidate.id !== result.comment.id), result.comment]
+            .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
+        } else {
+          localComments = [...localComments.filter((candidate) => candidate.id !== result.comment.id), result.comment]
+        }
         if (nameInput.value.trim() === result.comment.displayName && bodyInput.value.trim() === result.comment.body) {
           form.reset()
           formStatus.textContent = result.comment.status === "approved" ? "Your comment is published." : "Saved privately. It will appear publicly after review."
@@ -271,7 +276,6 @@ export function initializeSocialInteractions(root: HTMLElement): () => void {
         }
       }
       render()
-      if (result.comment.status === "approved") void load(false)
     } catch {
       if (active) formStatus.textContent = "We could not confirm your comment. Submit again to retry."
     } finally {
