@@ -55,8 +55,20 @@ export function getAddedDate(date: string | Date | null | undefined): Date | und
   const datePart = date.slice(0, 10)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(datePart)) return undefined
 
-  const parsed = new Date(date)
+  if (Number.isNaN(Date.parse(date))) return undefined
+  const parsed = new Date(datePart)
   return Number.isNaN(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== datePart ? undefined : parsed
+}
+
+const addedDateFormat = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "long",
+  day: "2-digit",
+  timeZone: "UTC",
+})
+
+export function formatAddedDate(date: Date): string {
+  return addedDateFormat.format(date)
 }
 
 export function groupBooksByAddedYear<T extends LibraryBook>(books: T[]) {

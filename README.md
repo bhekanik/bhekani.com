@@ -6,7 +6,7 @@ Live at <https://www.bhekani.com>. The [colophon](https://www.bhekani.com/coloph
 
 ## Run it
 
-Bun only, with Node.js `>=22.19.0 <23`. Start without provider credentials:
+Bun only, with Node.js `26.x`. Start without provider credentials:
 
 ```bash
 bun install --frozen-lockfile

@@ -5,7 +5,6 @@ import vercel from "@astrojs/vercel";
 import sentry from "@sentry/astro";
 import tailwindcss from "@tailwindcss/vite";
 import expressiveCode from "astro-expressive-code";
-import robotsTxt from "astro-robots-txt";
 import { defineConfig } from "astro/config";
 import svelte from "@astrojs/svelte";
 const isProduction = process.env.NODE_ENV === "production" && process.env.VERIFY_OFFLINE !== "1";
@@ -23,9 +22,7 @@ export default defineConfig({
     },
     plugins: [tailwindcss() as any]
   },
-  integrations: [sitemap(), robotsTxt({
-    policy: [{ userAgent: '*', allow: '/llms.txt' }],
-  }), expressiveCode({
+  integrations: [sitemap(), expressiveCode({
     themes: ["github-light", "one-dark-pro"],
     themeCssSelector: (theme) => `.${theme.type}`,
     useDarkModeMediaQuery: false,

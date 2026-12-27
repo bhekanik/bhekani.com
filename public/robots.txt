@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /llms.txt
+Sitemap: https://www.bhekani.com/sitemap-index.xml

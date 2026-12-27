@@ -32,6 +32,16 @@ describe("rss utils", () => {
     expect(createPostDescription(post)).not.toContain("[")
   })
 
+  it("keeps hyphenated words while removing list markers and horizontal rules", () => {
+    const post = makePost({}, { body: "Local-first software\n\n---\n\n- Low-latency reads\n> - Offline writes" })
+    expect(createPostDescription(post)).toBe("Local-first software Low-latency reads Offline writes")
+  })
+
+  it("omits multiline imports and keeps whole Unicode characters at the cutoff", () => {
+    const body = 'import {\n  Quote,\n} from "./Quote"\n\n' + "a".repeat(239) + "𐐀b"
+    expect(createPostDescription(makePost({}, { body }))).toBe("a".repeat(239) + "𐐀…")
+  })
+
   it("strips HTML/JSX tags and MDX imports from body descriptions", () => {
     const mdxBody = [
       'import Quote from "../components/Quote.astro";',

@@ -110,6 +110,23 @@ describe("social interaction API contract", () => {
     expect(flags[1]).toEqual([])
   })
 
+  it("accepts the full Unicode limits without publishing the comment", async () => {
+    const handlers = createSocialHandlers(dependencies())
+    const displayName = "名".repeat(60)
+    const body = "𐐀".repeat(1_000)
+    const response = await handlers.POST(request({ action: "comment", ...content, browserId, receipt, displayName, body }))
+    expect(response.status).toBe(201)
+    await expect(response.json()).resolves.toMatchObject({ comment: { displayName, body, status: "pending" } })
+  })
+
+  it("bounds the encoded request before saving a comment", async () => {
+    const services = dependencies()
+    const handlers = createSocialHandlers(services)
+    const payload = request({ action: "comment", ...content, browserId, receipt, displayName: "A", body: " ".repeat(16_384) + "ok" })
+    expect((await handlers.POST(payload)).status).toBe(400)
+    expect(services.createComment).not.toHaveBeenCalled()
+  })
+
   it("rejects hostile identities, oversized/plainly wrong inputs, and cross-origin browser mutations before persistence", async () => {
     const services = dependencies()
     const handlers = createSocialHandlers(services)

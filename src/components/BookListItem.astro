@@ -1,10 +1,9 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import { format } from "date-fns";
 import BookRating from "./BookRating.astro";
 import Link from "./Link.astro";
 import TagsList from "./TagsList.astro";
-import { getAddedDate } from "../utils/library";
+import { formatAddedDate, getAddedDate } from "../utils/library";
 
 type Props = {
   book: CollectionEntry<"books">;
@@ -29,7 +28,7 @@ const rating = book.data.myRating;
 
     <time
       class="ml-2 text-sm whitespace-nowrap text-muted-foreground"
-      >{date ? format(date, "MMMM dd, yyyy") : "Date unknown"}
+      >{date ? formatAddedDate(date) : "Date unknown"}
     </time>
   </div>
 
