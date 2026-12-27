@@ -58,9 +58,9 @@ const { contentType, contentId } = Astro.props
   .social-comments { flex: 1; min-width: 0; }
   .social-comments summary { cursor: pointer; font-weight: 700; }
   .social-comment-list { display: grid; gap: var(--space-3); margin-top: var(--space-4); }
-  .social-comment { padding-top: var(--space-3); border-top: 1px solid var(--border); overflow-wrap: anywhere; }
-  .social-comment p { margin: 0; }
-  .social-comment-status { color: var(--muted-foreground); font-size: 0.875rem; }
+  .social-comment-list :global(.social-comment) { padding-top: var(--space-3); border-top: 1px solid var(--border); overflow-wrap: anywhere; }
+  .social-comment-list :global(.social-comment p) { margin: 0; }
+  .social-comment-list :global(.social-comment-status) { color: var(--muted-foreground); font-size: 0.875rem; }
   .social-note, .social-form-status, .social-status { color: var(--muted-foreground); font-size: 0.9375rem; }
   .social-status { margin: var(--space-2) 0 0; }
   .social-retry { margin-top: var(--space-2); padding: var(--space-1) var(--space-2); border: 1px solid var(--border); background: transparent; color: var(--foreground); font: inherit; }
