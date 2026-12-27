@@ -12,7 +12,7 @@ Tested disposable-local command:
 bun scripts/migrate-social-schema.ts --local .astro/micro-social.db
 ```
 
-Choose `--remote` only in the intended, authorized Astro DB environment. It requires both `ASTRO_DB_REMOTE_URL` and `ASTRO_DB_APP_TOKEN`, and prints neither value. `--local <file>` creates a missing parent directory and always uses that file even if remote environment variables exist; commands without exactly one target fail closed. Use a separate disposable local file for rehearsal, not the views database or `.astro/verify.db`, which offline verification resets. Do not use `--force-reset` or create a new DB/account. Astro 7.3.3 in this checkout does not expose the older `astro db push` subcommand, so the tested script is the deployment mechanism for these two additive tables.
+Choose `--remote` only in the intended, authorized Astro DB environment. It requires both `ASTRO_DB_REMOTE_URL` and `ASTRO_DB_APP_TOKEN`, and prints neither value. `--local <file>` creates a missing parent directory and always uses that file even if remote environment variables exist; commands without exactly one target fail closed. Use a separate disposable local file for rehearsal, not the views database or `.astro/verify.db`, which offline verification resets. Do not use `--force-reset` or create a new DB/account. Use the migration script above for these two tables. The installed Astro CLI does not list the old `astro db push` command.
 
 ## API contract
 
@@ -37,6 +37,19 @@ To look up your own receipt, send `POST /api/social` with `action: "receipt"`, t
 Other failure responses include `400` for invalid input or action, `403` for a mismatched browser Origin, `404` for unpublished/unknown content, `409` for a receipt already used by another content identity, `429` for rate limiting and `503` for unavailable interaction storage. Treat an unconfirmed write as uncertain; retry with the same receipt rather than generating another submission identity.
 
 The server flags likely profanity in names and bodies, including simple punctuation and leetspeak obfuscation, but it never auto-publishes or rejects. It is a narrow maintenance aid, not a guarantee that text is safe or profanity-free. All comments, including clean machine submissions, start pending. Plain text is rendered with `textContent`, never as HTML.
+
+## Check a retry without publishing a comment
+
+```sh
+bun run test --run test/social/socialApi.test.ts test/social/socialClient.test.ts
+```
+
+In an isolated browser, intercept `/api/social` requests before opening a post or Micro note. Use a local fixture for the response. Keep real writes off production.
+
+1. Enter 60 copies of `𐐀` for the name and 1,000 for the comment. Both fields should pass. One extra letter in either field should focus that field and stop submission. The form and API count Unicode code points after trimming. HTML `maxlength` counts this letter twice.
+2. Delay the reply and edit the comment. Return the original text with the same receipt. The editor must keep the newer draft. If the first response was lost, retry with the original receipt until the server confirms the result. The next submission after confirmation gets a new receipt.
+3. Return an already approved comment on retry. Expect one public copy in date order and an editable form even if a further feed request would fail. A pending reply stays private.
+4. Check both replies at 360 px. The long word should wrap within the column. The browser creates comment nodes after Astro renders the list. Keep the dynamic selectors under `.social-comment-list` in [SocialInteractions.astro](../../src/components/SocialInteractions.astro).
 
 ## Private author state and limits
 

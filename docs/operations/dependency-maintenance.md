@@ -44,11 +44,15 @@ A fresh Bun resolution may select different fixed patches for different accepted
 
 The build, CI workflows and Vercel functions use Node 26.x. Run `bun run verify:node-runtime` before the build. Check the generated function runtime in `.vercel/output/functions/_render.func/.vc-config.json`. The previous adapter could silently select Node 24 when built with Node 26.
 
+The build workflow pins Bun 1.3.14. Check that this version can read a regenerated lockfile with `bun install --frozen-lockfile`. A newer Bun can write a lockfile that passes locally but fails on the build host.
+
+If Vercel rejects Node 26 before the build starts, check `vercel --version` in the release shell. On Hume, CLI 56.4.0 rejected the engine setting. CLI 69.6.0 built and deployed the same source on Node 26.15.1. Expect `nodejs26.x` in the function configuration.
+
 Use the [Node release index](https://nodejs.org/dist/index.json) to check LTS patches and [Vercel’s supported runtimes](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) before changing the major version.
 
-## Direct pin transitions
+## Historical pin changes through `b97cdc6`
 
-These are the exact direct changes from `4b17255` to this maintenance line. Entries that only lost a caret were already at the pinned version.
+This table covers the changes from `4b17255` to `b97cdc6`. For current versions, read [the manifest](../../package.json) and [the lockfile](../../bun.lock). Entries that only lost a caret were already at the pinned version.
 
 | Package | Before | After |
 | --- | --- | --- |
@@ -91,7 +95,7 @@ These are the exact direct changes from `4b17255` to this maintenance line. Entr
 ## Held framework upgrades
 
 - TypeScript 7.0.2 is held because the current Astro Svelte integration peers only `^5.3.3 || ^6.0.0`.
-- Astro's current v7 documentation removes `@astrojs/db`; replacing it is a migration, not dependency maintenance.
+- The site uses [Astro DB in web mode](../../astro.config.ts) for remote builds and native SQLite for offline checks. Keep both paths working when upgrading Astro. Test the [packaged function and live reads](../../README.md#run-it).
 
 ## The December 2026 audit found no critical entries
 

@@ -24,7 +24,7 @@ The pre-push hook runs `verify:offline`, so it does not publish embeddings.
 
 Remote builds use the libSQL web client. Vite bundles Astro DB so its shared helpers also use the web client. Otherwise a macOS build can omit the Linux binary that Vercel needs for views and comments. Local SQLite still uses the native client.
 
-After a remote build, check the packaged database module before upload. Then check that both API reads return JSON on the deployed site.
+After the production build, run the import check from the build checkout. It should exit successfully with native add-ons disabled. Once the public domain points to that release, check both API routes. Expect JSON with a view count on the first and a like count and comments on the second.
 
 ```sh
 node --no-addons -e 'import(process.argv[1])' ./.vercel/output/functions/_render.func/.vercel/output/server/chunks/_astro_db*.mjs
@@ -40,6 +40,7 @@ For optional integrations, consult the [operations index](docs/operations/README
 - `src/scripts/feedback.ts`: click sound and haptics
 - `src/content/{posts,micro,books,projects}`: content collections, schemas in `src/content/_schemas`
 - `PRODUCT.md`: audience, voice and design principles
+- [Edit the bio links and check clicks](docs/operations/privacy-and-views.md#manage-the-bio-links-page)
 - [Operations](docs/operations/README.md): comments/moderation, search, exports, share images, privacy and maintenance
 
 ## Read or copy writing
@@ -50,8 +51,26 @@ The [optional feedback guide](https://www.bhekani.com/machine-feedback.md) asks 
 
 ## Shipping
 
-Branch from fetched `origin/main`, run the offline gate, open a PR and check CI, schema, security and Vercel results. After merge, verify the production deployment's merge SHA, target and public aliases, then exercise the changed user journey. A ready preview or merged PR is not production acceptance.
+Branch from fetched `origin/main`, run the offline gate, open a PR and check CI, schema, security and Vercel results. A green Vercel check can mean the build was skipped.
+
+For an authorised production release, use a clean checkout of the merged commit. Check the SHA and the target before you deploy. The local build can publish embeddings and uses the remote database.
+
+```sh
+git rev-parse HEAD
+git status --short
+vercel-deploy-local --prod --scope planetaryescape --project bhekani-com --dry-run
+```
+
+With the owner’s local deployment tools installed, build and upload the prebuilt output. Replace `<upload-url>` with the production URL printed by the command. Check that both inspections show the same deployment ID, production target and ready status.
+
+```sh
+agent-work run -- vercel-deploy-local --prod --scope planetaryescape --project bhekani-com
+vercel inspect '<upload-url>' --scope planetaryescape
+vercel inspect www.bhekani.com --scope planetaryescape
+```
+
+Keep the checkout SHA and tree ID (`git rev-parse HEAD^{tree}`) with the upload URL. Vercel can omit the Git SHA for a prebuilt upload. When it does, compare the deployed HTML with the local output for a page that changed. Check the API reads above separately. Matching HTML tells you which page readers got, but a database import can still fail.
 
 ## Why `prebuild` deletes `node_modules/.astro`
 
-Vercel restores `node_modules` from the previous deploy, and Astro's content layer caches rendered markdown in `node_modules/.astro`. Expressive Code names its stylesheet by a hash of its CSS, so after a dependency bump the cached HTML pointed at `ec.<old>.css` while the build emitted `ec.<new>.css`, and every code block lost its highlighting in production. Clearing the cache before each build keeps the two in step.
+Astro caches rendered Markdown in `node_modules/.astro`. Reusing a build checkout can carry that cache across releases. Expressive Code names its stylesheet by a hash of its CSS, so after a dependency bump the cached HTML pointed at `ec.<old>.css` while the build emitted `ec.<new>.css`, and every code block lost its highlighting in production. Clearing the cache before each build keeps the two in step.
