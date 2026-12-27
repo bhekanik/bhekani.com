@@ -7,7 +7,7 @@ type Props = {
 const { contentType, contentId } = Astro.props
 ---
 
-<section class="social-interactions" data-social-interactions data-content-type={contentType} data-content-id={contentId} aria-label="Reader responses">
+<div role="group" class="social-interactions" data-social-interactions data-content-type={contentType} data-content-id={contentId} aria-label="Reader responses">
   <div class="social-actions">
     <button class="social-heart" type="button" data-social-heart aria-pressed="false" aria-label="Heart this note" disabled>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" focusable="false">
@@ -24,11 +24,11 @@ const { contentType, contentId } = Astro.props
         <fieldset data-social-inputs disabled>
           <label>
             Name
-            <input name="displayName" maxlength="60" autocomplete="name" required />
+            <input name="displayName" autocomplete="name" required />
           </label>
           <label>
             Comment
-            <textarea name="body" maxlength="1000" rows="4" required></textarea>
+            <textarea name="body" rows="4" required></textarea>
           </label>
           <button type="submit">Submit for review</button>
         </fieldset>
@@ -39,7 +39,7 @@ const { contentType, contentId } = Astro.props
   </div>
   <p class="social-status" data-social-status aria-live="polite">Loading responses…</p>
   <button class="social-retry" type="button" data-social-retry hidden>Retry responses</button>
-</section>
+</div>
 
 <script>
   import { cleanupSocialInteractions, initializeAllSocialInteractions } from "../utils/socialClient"

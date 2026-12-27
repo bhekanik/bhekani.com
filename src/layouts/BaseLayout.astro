@@ -176,10 +176,10 @@ const markdownUrl = markdownPath ? getSiteUrl(markdownPath) : undefined
     <Header />
     {
       !hidePageHeader && (
-        <div class="page-header">
+        <div class="page-header" role="region" aria-labelledby="page-title">
           <div class="panel dots land">
             <span class="cap">{caption ?? "Meanwhile…"}</span>
-            <h1>{title ?? pageTitle}</h1>
+            <h1 id="page-title">{title ?? pageTitle}</h1>
             {description && <p>{description}</p>}
           </div>
         </div>
