@@ -11,7 +11,7 @@ Use this page when changing `/api/views` or browser collection. Keep anonymous a
 - A published post with no DB row returns `200` and `{ "slug": "...", "count": 0 }` on `GET`.
 - `POST` uses Astro DB's `insert ... onConflictDoUpdate` increment, so the database performs the increment atomically. A successful request returns the resulting count.
 - A database or published-identity failure returns JSON `503` with `code: "views_unavailable"`; it never substitutes a made-up count. Diagnostics contain only static method/category/status tags.
-- Live-count responses use `Cache-Control: no-store`. The existing limiter policy is unchanged. Its normal `429` response retains `Retry-After` and rate-limit headers.
+- Live-count responses use `Cache-Control: no-store`. Production counts views without a quota. The endpoint omits quota headers when the limiter is disabled or fails. Development limits each address to ten requests per minute. Requests without an address share one bucket. A `429` response includes `Retry-After` and rate-limit headers.
 
 The client accepts only a nonnegative finite integer `count`. It displays zero, renders `Views unavailable` for unavailable, rate-limited, empty, or malformed responses, and aborts its pending request on unmount. An article body does not depend on this island resolving.
 

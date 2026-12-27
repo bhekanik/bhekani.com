@@ -17,6 +17,10 @@ export default defineConfig({
   output: "static",
   adapter: vercel(),
   vite: {
+    ssr: { noExternal: ["@astrojs/db"] },
+    resolve: {
+      alias: process.argv.includes("--remote") ? [{ find: /^@libsql\/client$/, replacement: "@libsql/client/web" }] : [],
+    },
     plugins: [tailwindcss() as any]
   },
   integrations: [sitemap(), robotsTxt({
@@ -36,5 +40,5 @@ export default defineConfig({
       project: "website",
       authToken: process.env.SENTRY_AUTH_TOKEN
     }
-  }), db(), svelte()]
+  }), db({ mode: "web" }), svelte()]
 });

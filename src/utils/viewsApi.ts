@@ -15,7 +15,7 @@ export type ViewsDiagnostic = {
 }
 
 export interface ViewsApiDependencies {
-  rateLimiter: ViewsRateLimiter
+  rateLimiter: ViewsRateLimiter | undefined
   loadPublishedPostIds: () => Promise<ReadonlySet<string>>
   getCount: (slug: string) => Promise<number | undefined>
   incrementCount: (slug: string) => Promise<number>
@@ -66,33 +66,32 @@ export function createViewsHandlers(dependencies: ViewsApiDependencies) {
       return json({ error: "Post not found.", code: "post_not_found" }, 404)
     }
 
-    const ip = clientAddress ?? `unknown-${crypto.randomUUID()}`
-    let limit: RateLimitResult
-    try {
-      limit = await dependencies.rateLimiter.checkLimit(ip)
-    } catch {
-      limit = {
-        allowed: true,
-        remaining: dependencies.rateLimiter.maxRequestsLimit,
-        resetTime: Date.now() + 60_000,
+    const { rateLimiter } = dependencies
+    let limit: RateLimitResult | undefined
+    if (rateLimiter) {
+      try {
+        limit = await rateLimiter.checkLimit(clientAddress ?? "unknown")
+      } catch {
+        limit = undefined
       }
     }
 
-    if (!limit.allowed) {
+    if (rateLimiter && limit && !limit.allowed) {
       return json({ error: "Too many requests. Please try again later.", code: "rate_limited" }, 429, {
-        ...rateLimitHeaders(dependencies.rateLimiter, limit, 0),
+        ...rateLimitHeaders(rateLimiter, limit, 0),
         "Retry-After": Math.max(1, Math.ceil((limit.resetTime - Date.now()) / 1000)).toString(),
       })
     }
 
+    const headers = rateLimiter && limit ? rateLimitHeaders(rateLimiter, limit) : {}
     try {
       const count = method === "POST"
         ? await dependencies.incrementCount(slug)
         : (await dependencies.getCount(slug)) ?? 0
-      return json({ slug, count }, 200, rateLimitHeaders(dependencies.rateLimiter, limit))
+      return json({ slug, count }, 200, headers)
     } catch {
       dependencies.onUnavailable?.({ method, category: "database_unavailable", status: "503" })
-      return json({ error: "View counts are temporarily unavailable.", code: "views_unavailable" }, 503, rateLimitHeaders(dependencies.rateLimiter, limit))
+      return json({ error: "View counts are temporarily unavailable.", code: "views_unavailable" }, 503, headers)
     }
   }
 
