@@ -24,6 +24,7 @@ export const links: (Link | Group)[] = [
       { id: "android", label: "Get it for Android", href: "https://play.google.com/store/apps/details?id=xyz.worthyourtime.app" },
     ],
   },
+  { id: "newsletter", label: "Subscribe to my newsletter", href: "https://justreflections.bhekani.com/" },
   { id: "projects", label: "What I’m building", href: "/projects/" },
   { id: "posts", label: "Read my writing", href: "/posts/" },
   { id: "books", label: "My bookshelf", href: "/books/" },
