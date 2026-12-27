@@ -25,9 +25,10 @@ type Props = {
 const { micro } = Astro.props
 const { Content } = await render(micro)
 const label = getMicroLabel(micro.data.title, micro.data.date)
+const markdownPath = `/micro/${micro.id}.md`
 ---
 
-<BaseLayout pageTitle={label} imageUrl={`https://www.bhekani.com/micro/${micro.id}.png`} hidePageHeader={true}>
+<BaseLayout markdownPath={markdownPath} pageTitle={label} imageUrl={`https://www.bhekani.com/micro/${micro.id}.png`} hidePageHeader={true}>
   <MainContainer>
     <article class="max-w-2xl mx-auto mt-12">
       {/* Header */}
@@ -76,7 +77,7 @@ const label = getMicroLabel(micro.data.title, micro.data.date)
                 ></path>
               </svg>
             </a>
-            <MarkdownCopy markdownUrl={`/micro/${micro.id}.md`} compact />
+            <MarkdownCopy markdownUrl={markdownPath} compact />
           </div>
         </div>
 

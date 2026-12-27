@@ -12,6 +12,16 @@ describe("machine-readable writing contract", () => {
     expect(source("pages/micro/[slug].md.ts")).toContain("entry.data.published !== false")
   })
 
+  it("advertises Markdown only when a detail page supplies its export path", () => {
+    expect(source("layouts/BaseLayout.astro")).toContain("markdownPath ? getSiteUrl(markdownPath) : undefined")
+    for (const section of ["posts", "micro"]) {
+      const detail = source(`pages/${section}/[...slug].astro`)
+      expect(detail).toContain("markdownPath={markdownPath}")
+      expect(detail).toContain("markdownUrl={markdownPath}")
+    }
+    expect(source("pages/posts/tags/index.astro")).not.toContain("markdownPath")
+  })
+
   it("makes Markdown and the llms description discoverable without placing the invitation in article prose", () => {
     const layout = source("layouts/BaseLayout.astro")
     expect(layout).toContain('rel="alternate" type="text/markdown"')

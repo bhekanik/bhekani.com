@@ -33,9 +33,11 @@ const readingTime = Math.max(1, Math.round(wordCount / 200))
 const publishedDate = formatPostDateUtc(post.data.pubDate)
 const tocHeadings = headings.filter((heading) => heading.depth === 2 || heading.depth === 3)
 const hasContents = tocHeadings.length >= 3
+const markdownPath = `/posts/${post.id}.md`
 ---
 
 <BaseLayout
+  markdownPath={markdownPath}
   pageTitle={post.data.title}
   description={post.data.description}
   imageUrl={`https://www.bhekani.com/posts/${post.id}.png`}
@@ -84,7 +86,7 @@ const hasContents = tocHeadings.length >= 3
               </div>
             )
           }
-          <MarkdownCopy markdownUrl={`/posts/${post.id}.md`} />
+          <MarkdownCopy markdownUrl={markdownPath} />
         </div>
 
         {
