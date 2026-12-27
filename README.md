@@ -22,6 +22,16 @@ The pre-push hook runs `verify:offline`, so it does not publish embeddings.
 
 `bun run build` is the deployment build. Its `prebuild` step clears the Astro content cache and attempts embedding publication when provider credentials are present; it also runs `astro build --remote`. It does not generate a public full-body search index. Do not use it for local verification.
 
+Remote builds use the libSQL web client. Vite bundles Astro DB so its shared helpers also use the web client. Otherwise a macOS build can omit the Linux binary that Vercel needs for views and comments. Local SQLite still uses the native client.
+
+After a remote build, check the packaged database module before upload. Then check that both API reads return JSON on the deployed site.
+
+```sh
+node --no-addons -e 'import(process.argv[1])' ./.vercel/output/functions/_render.func/.vercel/output/server/chunks/_astro_db*.mjs
+curl -fsS 'https://www.bhekani.com/api/views?slug=confrontation-as-opportunity'
+curl -fsS 'https://www.bhekani.com/api/social?contentType=post&contentId=confrontation-as-opportunity'
+```
+
 For optional integrations, consult the [operations index](docs/operations/README.md). `.env.example` contains Sentry placeholders, not a complete provider configuration. Semantic retrieval needs `OPENAI_API_KEY`, `UPSTASH_VECTOR_REST_URL` and `UPSTASH_VECTOR_REST_TOKEN`; remote Astro DB needs its existing URL/token. Local keyword search and offline checks do not require them.
 
 ## Where things live

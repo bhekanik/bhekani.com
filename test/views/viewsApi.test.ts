@@ -23,6 +23,42 @@ function request(slug: string | null) {
 }
 
 describe("view API contract", () => {
+  it.each(["disabled", "failed"])("omits quota headers when the limiter is %s", async (state) => {
+    const services = dependencies()
+    vi.mocked(services.rateLimiter.checkLimit).mockRejectedValue(new Error("unavailable"))
+    const handlers = createViewsHandlers({
+      ...services,
+      rateLimiter: state === "disabled" ? undefined : services.rateLimiter,
+    })
+    const response = await handlers.POST(request("published-post"))
+    expect(response.status).toBe(200)
+    expect(services.incrementCount).toHaveBeenCalledOnce()
+    expect(response.headers.has("X-RateLimit-Limit")).toBe(false)
+    expect(response.headers.has("X-RateLimit-Remaining")).toBe(false)
+    expect(response.headers.has("X-RateLimit-Reset")).toBe(false)
+  })
+
+  it("shares one development quota for requests without an address", async () => {
+    const services = dependencies()
+    const handlers = createViewsHandlers(services)
+    const { url } = request("published-post")
+    const response = await handlers.GET({ url })
+    await handlers.POST({ url })
+    expect(vi.mocked(services.rateLimiter.checkLimit).mock.calls).toEqual([["unknown"], ["unknown"]])
+    expect(response.headers.get("X-RateLimit-Remaining")).toBe("9")
+  })
+
+  it("reports a real quota and stops the write when it is exhausted", async () => {
+    const services = dependencies()
+    vi.mocked(services.rateLimiter.checkLimit).mockResolvedValue({ allowed: false, remaining: 0, resetTime: Date.now() + 60000 })
+    const response = await createViewsHandlers(services).POST(request("published-post"))
+    expect(response.status).toBe(429)
+    expect(response.headers.get("X-RateLimit-Limit")).toBe("10")
+    expect(response.headers.get("X-RateLimit-Remaining")).toBe("0")
+    expect(Number(response.headers.get("Retry-After"))).toBeGreaterThan(0)
+    expect(services.incrementCount).not.toHaveBeenCalled()
+  })
+
   it("returns a defined zero for a published post with no count row", async () => {
     const services = dependencies()
     const response = await createViewsHandlers(services).GET(request("published-post"))

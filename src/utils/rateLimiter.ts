@@ -91,19 +91,4 @@ const isProduction = process.env.NODE_ENV === 'production'
  * DEVELOPMENT BEHAVIOR:
  * Full rate limiting is enabled with 10 requests per minute per IP
  */
-export const viewsRateLimiter = isProduction 
-  ? {
-      async checkLimit(_ip: string): Promise<{
-        allowed: boolean
-        remaining: number  
-        resetTime: number
-      }> {
-        return { 
-          allowed: true, 
-          remaining: RATE_LIMIT_MAX_REQUESTS, 
-          resetTime: Date.now() + RATE_LIMIT_WINDOW_MS 
-        }
-      },
-      maxRequestsLimit: RATE_LIMIT_MAX_REQUESTS
-    }
-  : new RateLimiter()
+export const viewsRateLimiter = isProduction ? undefined : new RateLimiter()
