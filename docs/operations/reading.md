@@ -22,4 +22,6 @@ Open [MLOps vs LLMOps](https://www.bhekani.com/posts/mlops-vs-llmops/) at 320 px
 
 ## Check navigation
 
-For browser acceptance, use a disposable local DB and the assigned server port. Check the longest memory article at 320, 390×844, 768, and 1440px; use the Contents summary by keyboard; and make five archive/article/back client navigation cycles. Confirm one progress element, one Giscus loader/frame, and no document-level horizontal overflow at 320px.
+Open [the memory article](https://www.bhekani.com/posts/cognitive-memory-for-ai-agents/) at 390 × 844 px. Check that the first paragraph starts on screen before scrolling. Open **Contents** with the keyboard and follow a link. The heading should land below the sticky header.
+
+On a local server with a disposable database, navigate from the archive to the article and back five times. Each article visit should have one progress indicator and one Giscus frame. Check for page overflow at 320, 768 and 1,440 px.
