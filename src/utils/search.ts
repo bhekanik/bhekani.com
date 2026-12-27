@@ -44,8 +44,8 @@ export function keywordSearch(query: string, index: readonly SearchIndexItem[]):
   if (terms.length === 0) return []
 
   return index
-    .map((item) => {
-      const itemTerms = new Set(searchTerms(item.searchText))
+    .map(({ searchText, ...item }) => {
+      const itemTerms = new Set(searchTerms(searchText))
       const titleTerms = new Set(searchTerms(item.title))
       const title = normalizeSearchText(item.title)
       const matchedTerms = terms.filter((term) => itemTerms.has(term)).length

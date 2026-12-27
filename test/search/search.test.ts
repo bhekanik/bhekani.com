@@ -34,6 +34,7 @@ describe("search normalization and ranking", () => {
     ["Brandon Sanderson", "book-1", "/books/warbreaker-warbreaker-1/"], ["no-match", undefined, undefined],
   ])("returns the reviewed fixture destination for %s", (query, id, slug) => {
     const result = keywordSearch(query, index)[0]
+    if (result) expect(result).not.toHaveProperty("searchText")
     expect(result?.id).toBe(id)
     expect(result?.slug).toBe(slug)
   })
