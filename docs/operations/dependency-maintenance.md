@@ -98,7 +98,7 @@ These are the exact direct changes from `4b17255` to this maintenance line. Entr
 
 On 27 December, `bun audit --prod` reported 35 entries across six packages. The full audit adds two development entries for the selector parser used by Tailwind Typography. The [October snapshot](audits/2026-10-26-bun-audit.json) records the older graph. Audit results change as new advisories appear.
 
-Astro 7.4.7 and the Svelte integration 9.1.2 replace the older pins. The Vercel adapter 12.0.3 supports Node 26. The lockfile resolves Vite 8.4.6, cross-spawn 7.1.2 and ws 8.23.4. The static `public/robots.txt` preserves the previous generator output without its Zod 3 dependency.
+Astro 7.4.7 and the Svelte integration 9.1.2 replace the older pins. The Vercel adapter 12.0.2 supports Node 26. Astro DB imports esbuild when it loads the schema, so the project pins esbuild directly. The lockfile resolves Vite 8.4.4, cross-spawn 7.1.2 and ws 8.23.4. The static `public/robots.txt` preserves the previous generator output without its Zod 3 dependency.
 
 | Remaining path | What to check on the next update |
 | --- | --- |
