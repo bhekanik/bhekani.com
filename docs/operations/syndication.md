@@ -15,6 +15,10 @@ Preserve the established blog RSS subscription and faithful published-writing ex
 - `@astrojs/rss` derives GUIDs from links, so the feed supplies its legacy GUID
   as item XML `customData`; this deliberately overrides that package default.
 
+## Feed descriptions
+
+A nonblank frontmatter description wins after trimming. Otherwise [the feed builder](../../src/utils/rss.ts) removes MDX imports and Markdown formatting from the body. It preserves hyphens inside words. It takes up to 240 Unicode code points and adds an ellipsis only when it shortens the text. An empty body produces an empty description.
+
 ## Markdown exports
 
 Published posts use `/posts/<slug>.md`; published Micro notes use `/micro/<slug>.md`. Both exclude drafts. `/llms-full.txt` remains a published-post aggregate, not a combined writing export.

@@ -29,7 +29,7 @@ bun run verify:offline
 
 ## Effective browser configuration
 
-The browser Sentry initialization retains `browserTracingIntegration` and its existing trace sampling. It no longer installs `replayIntegration`, and both replay sample rates are explicitly `0`. This leaves error reporting configured without enabling session replay or changing the DSN.
+The browser Sentry initialization retains `browserTracingIntegration` and its existing trace sampling. It no longer installs `replayIntegration`, and both replay sample rates are explicitly `0`. The client reads `import.meta.env.SENTRY_DSN`. A successful source map upload only verifies the build credentials. Check browser event delivery separately before relying on client error reports.
 
 [Sentry 11](https://github.com/getsentry/sentry-javascript/blob/develop/MIGRATION.md#senddefaultpii-is-replaced-by-datacollection) collects more data by default. Both SDKs use `src/utils/sentryDataCollection.ts` to disable automatic collection of user information, cookies, HTTP headers and bodies, URL parameters, database values and local variables. Keep these settings on both clients when upgrading. They do not scrub values manually included in error messages. The Astro integration still uploads source maps during deployment and disables build telemetry.
 
@@ -37,13 +37,27 @@ PostHog still initializes with the existing public project ingestion ID and the 
 
 The relevant provider behavior is documented by [Sentry's replay configuration](https://docs.sentry.io/platforms/javascript/session-replay/configuration/) and [PostHog's JavaScript configuration](https://posthog.com/docs/libraries/js/config). Sentry documents that replay only starts from its integration or nonzero replay sampling. PostHog documents that `autocapture: false` does not disable pageviews, so the pageview setting remains explicit.
 
-### Manage the Instagram links page
+## Manage the bio links page
 
-Edit [the ordered links list](../../src/constants/links.ts). Use a single entry for one destination or a group for several related links. Move entries to change their order. Keep IDs stable when you change labels or URLs. Publish the site to apply the changes.
+Edit [the ordered list](../../src/constants/links.ts) to change [the bio page](https://www.bhekani.com/links/). The profile and home link live in [the template](../../src/pages/links.astro).
 
-[The page](../../src/pages/links.astro) sends `links_clicked` to PostHog. Group by `link` for standalone links, including `home`. For a group, filter by its `project` ID and group by `platform`. For example, `worthyourtime` has `web`, `iphone` and `android`.
+1. For one destination, add an entry with a unique `id`, a visible `label` and an `href`. Reserve `home` for the profile link.
+2. For several destinations, use a group with an `id`, a `title` and a `links` array of individual entries. Each child needs a distinct ID within its group. Both `description` and `style: "ticket"` are optional.
+3. Move entries to change their order. Keep the IDs when editing labels or URLs. Remove an expired promotion by removing its group.
+4. Run `bun run verify:offline`, then `bun run preview`. Open `/links/` on the printed URL. Check the order and destinations at phone width with analytics blocked. [Deploy the site](../../README.md#shipping) to publish the changes.
 
-Counts include clicks from any visitor to `/links/`. They do not confirm installs or visits from Instagram. Each link works even if the browser blocks PostHog.
+### Check clicks in PostHog
+
+Select `links_clicked`. The page sends one of two sets of custom properties.
+
+| Destination | Filter | Breakdown |
+| --- | --- | --- |
+| Standalone link | `link = newsletter` for Just Reflections | Use `link` across all standalone links |
+| Link in a group | `project = worthyourtime` | Use `platform` for the child ID, such as `web`, `iphone` or `android` |
+
+Moving a standalone link into a group changes the event properties even if its ID stays the same. Include both sets of filters when comparing clicks across that change.
+
+The handler requests immediate delivery via `sendBeacon`. A browser test that intercepts the call checks the payload. Check PostHog to confirm receipt. Blocked requests can leave gaps. A click alone cannot confirm a subscription, an install or an Instagram referral.
 
 ## Page-running services and destinations
 
@@ -62,4 +76,4 @@ Booking and newsletter links are destinations rather than page-running scripts: 
 
 For the native interaction tables, receipt scope, browser storage limits and owner moderation, use [native interactions](native-social-interactions.md). Do not infer a retention period or verified identity from the existence of a browser marker.
 
-Do not add provider credentials, manual capture events, a DSN, provider account settings, retention claims, or a consent/legal claim as part of this repair. Review those separately with a named decision and a current provider configuration check.
+Review any additional manual events separately. Record the decision and check the current provider settings before expanding collection. Keep credentials out of the repository. Verify retention and consent claims with the provider and site owner.

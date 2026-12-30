@@ -10,7 +10,8 @@ Choose the guide for the surface you are changing. These are repository-maintain
 | Maintain title-optional Micro notes and their feed actions | [Micro](micro.md) |
 | Generate static share cards with bundled fonts | [Open Graph images](open-graph.md) |
 | Maintain deployment-local keyword and optional semantic search | [Search](search.md) |
-| Check contents, reading progress and Giscus navigation | [Reading](reading.md) |
+| Check contents, keyboard scrolling, reading progress and Giscus navigation | [Reading](reading.md) |
+| Add or reorder bio links and check clicks | [Bio links](privacy-and-views.md#manage-the-bio-links-page) |
 | Maintain aggregate views and browser collection settings | [Privacy and views](privacy-and-views.md) |
 | Test storage-safe theme, edition and feedback preferences | [Preferences](preferences.md) |
 | Preserve book routes, shelf labels and reading statistics | [Library](library.md) |
